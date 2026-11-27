@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <script>
+      (() => { let t; try { t = localStorage.getItem('kccubes-theme'); } catch {} const theme = t === 'light' || t === 'dark' ? t : matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'; document.documentElement.dataset.theme = theme; document.documentElement.style.colorScheme = theme; })();
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preload" href="/assets/space-grotesk-latin-wght-normal-BhU9QXUp.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="icon" type="image/x-icon" href="/assets/favicon-BTns-XYy.ico" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="application-name" content="KCCubes" />
+    <title>KCCubes — CSE (AI &amp; ML) Portfolio</title>
+    <meta name="description" content="Portfolio of a CSE student specialising in AI & ML: projects, skills, learning roadmap and small browser-based tools." />
+    <meta name="theme-color" content="#08080e" />
+    <script type="module" crossorigin src="/assets/index-DdoCUrCE.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-3fBLtAzV.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
