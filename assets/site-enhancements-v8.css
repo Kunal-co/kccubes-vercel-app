@@ -1,0 +1,1696 @@
+/* v7: Vellum flax liquid wave + full-window Create Note (image-4/5) + choreographed 60fps showcase */
+@view-transition {
+  navigation: none;
+}
+
+::view-transition-group(root) {
+  isolation: isolate;
+  animation: none;
+}
+
+::view-transition-image-pair(root) {
+  isolation: isolate;
+  animation: none;
+}
+
+::view-transition-old(root) {
+  mix-blend-mode: normal;
+  animation: none;
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  mix-blend-mode: normal;
+  animation: none;
+  z-index: 2;
+}
+
+.theme-switch[data-active-theme-switch="true"] svg {
+  view-transition-name: theme-glyph;
+}
+
+[data-theme-engine="native"],
+[data-theme-engine="native"] *,
+[data-theme-engine="native"] *::before,
+[data-theme-engine="native"] *::after {
+  transition: none !important;
+}
+
+::view-transition-group(theme-glyph) {
+  z-index: 4;
+  animation: none;
+}
+
+::view-transition-old(theme-glyph) {
+  mix-blend-mode: normal;
+  animation: 0.7s cubic-bezier(0.22, 1, 0.36, 1) both glyph-dissolve-out;
+}
+
+::view-transition-new(theme-glyph) {
+  mix-blend-mode: normal;
+  animation: 0.7s cubic-bezier(0.22, 1, 0.36, 1) both glyph-dissolve-in;
+}
+
+@keyframes glyph-dissolve-out {
+  to {
+    opacity: 0;
+    filter: blur(1px);
+    transform: rotate(65deg) scale(0.65);
+  }
+}
+
+@keyframes glyph-dissolve-in {
+  0% {
+    opacity: 0;
+    filter: blur(1px);
+    transform: rotate(-65deg) scale(0.65);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: rotate(0) scale(1);
+  }
+}
+
+header button,
+header a[href],
+header [role="button"] {
+  cursor: pointer;
+}
+
+/* Remove "SELECTED WORK / 01" (and 02) label from project preview scenes */
+article a[aria-label^="Open "] > .mono-label {
+  display: none !important;
+}
+
+/* Vellum project scene container — matches O(n)ix Studio's atmospheric scene structure
+   with dark green from top and light green from bottom-right */
+.vellum-project-shell {
+  position: relative;
+}
+
+.vellum-project-preview {
+  display: none !important;
+  pointer-events: none !important;
+}
+
+.vellum-preview-stage {
+  position: relative;
+  order: -1;
+  display: grid;
+  width: 100%;
+  min-height: 320px;
+  padding: 16px 12px;
+  place-items: center;
+  overflow: hidden;
+  isolation: isolate;
+  cursor: pointer;
+  background-image: linear-gradient(135deg, #0d241c 0%, #0a1312 55%, #112419 100%);
+}
+
+:root[data-theme="light"] .vellum-preview-stage {
+  background-image: linear-gradient(135deg, #d2ecdd 0%, #e8f5ec 52%, #dff5d8 100%);
+}
+
+.vellum-scene-grid {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgb(94 234 168 / 8%) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(94 234 168 / 8%) 1px, transparent 1px);
+  background-size: 48px 48px;
+  -webkit-mask-image: radial-gradient(#000 30%, transparent 75%);
+  mask-image: radial-gradient(#000 30%, transparent 75%);
+}
+
+:root[data-theme="light"] .vellum-scene-grid {
+  background-image:
+    linear-gradient(rgb(20 108 78 / 9%) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(20 108 78 / 9%) 1px, transparent 1px);
+}
+
+.vellum-scene-orb {
+  position: absolute;
+  z-index: 0;
+  width: 15.5rem;
+  height: 15.5rem;
+  border-radius: 9999px;
+  pointer-events: none;
+  filter: blur(80px);
+  transition: transform 700ms cubic-bezier(0.4, 0, 0.2, 1), opacity 500ms ease;
+}
+
+/* Dark green shade from top */
+.vellum-scene-orb-top {
+  top: -1rem;
+  left: -2.5rem;
+  background: rgb(16 124 84 / 46%);
+}
+
+/* Light green shade from bottom-right */
+.vellum-scene-orb-bottom {
+  right: -2.5rem;
+  bottom: -1rem;
+  background: rgb(134 239 172 / 26%);
+}
+
+:root[data-theme="light"] .vellum-scene-orb-top {
+  background: rgb(18 107 76 / 32%);
+}
+
+:root[data-theme="light"] .vellum-scene-orb-bottom {
+  background: rgb(110 231 148 / 48%);
+}
+
+.group:hover .vellum-scene-orb {
+  transform: scale(1.25);
+}
+
+/* Full-stage clickable link overlay (no internal UI interaction allowed) */
+.vellum-preview-visit {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: block;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.vellum-preview-visit:focus-visible {
+  outline: 3px solid #a6e0bd;
+  outline-offset: -4px;
+  border-radius: 16px;
+}
+
+/* Vellum Animated Mini-App Window */
+.vellum-mini-app {
+  --vellum-bg: #f5f8f3;
+  --vellum-surface: #fcfdfb;
+  --vellum-panel: #eef4ec;
+  --vellum-card: #ffffff;
+  --vellum-ink: #1e332c;
+  --vellum-muted: #617366;
+  --vellum-accent: #186b5b;
+  --vellum-accent-ink: #f6fbf8;
+  --vellum-mint-cta: #186b5b;
+  --vellum-mint-cta-ink: #f6fbf8;
+  --vellum-tab-active: #dcebe1;
+  --vellum-tab-active-ink: #14584a;
+  --vellum-soft: #e7f0e6;
+  --vellum-line: #d5e0d3;
+  --vellum-dot: rgb(30 51 44 / 15%);
+  --vellum-copper: #bb815b;
+  --vellum-connector: #8ca694;
+  --vellum-danger-bg: rgb(220 80 70 / 12%);
+  --vellum-danger-ink: #c94a42;
+  position: relative;
+  z-index: 2;
+  display: flex;
+  width: min(95%, 560px);
+  height: 292px;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--vellum-line);
+  border-radius: 12px;
+  background: var(--vellum-bg);
+  box-shadow:
+    0 24px 54px -20px rgb(5 20 15 / 65%),
+    0 6px 18px rgb(8 28 20 / 22%);
+  color: var(--vellum-ink);
+  font-family: "DM Sans", var(--font-sans), system-ui, sans-serif;
+  font-size: 9px;
+  pointer-events: none;
+  user-select: none;
+  transition: transform 460ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 460ms ease;
+}
+
+:root[data-theme="dark"] .vellum-mini-app {
+  --vellum-bg: #141c19;
+  --vellum-surface: #18221e;
+  --vellum-panel: #151e1a;
+  --vellum-card: #1b2621;
+  --vellum-ink: #e5eee5;
+  --vellum-muted: #8fa397;
+  --vellum-accent: #a8d8bf;
+  --vellum-accent-ink: #10261e;
+  --vellum-mint-cta: #a8d8bf;
+  --vellum-mint-cta-ink: #10261e;
+  --vellum-tab-active: #dce9e1;
+  --vellum-tab-active-ink: #144d40;
+  --vellum-soft: #1f2c26;
+  --vellum-line: #293931;
+  --vellum-dot: rgb(226 234 220 / 13%);
+  --vellum-copper: #d9a179;
+  --vellum-connector: #5f7b6b;
+  --vellum-danger-bg: rgb(232 93 82 / 14%);
+  --vellum-danger-ink: #e06d63;
+}
+
+.vellum-preview-stage:hover .vellum-mini-app {
+  transform: translateY(-4px) rotate(-0.25deg);
+  box-shadow:
+    0 30px 60px -20px rgb(4 18 13 / 75%),
+    0 10px 24px rgb(10 35 25 / 26%);
+}
+
+.vellum-mini-app *,
+.vellum-mini-app *::before,
+.vellum-mini-app *::after {
+  box-sizing: border-box;
+  pointer-events: none !important;
+}
+
+.vellum-mini-app button {
+  font-family: inherit;
+}
+
+/* Tactile button press highlight triggered by demo cursor */
+.is-demo-pressed {
+  transform: scale(0.93) !important;
+  filter: brightness(1.12) !important;
+}
+
+/* Header */
+.vellum-mini-header {
+  display: flex;
+  height: 34px;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px;
+  border-bottom: 1px solid var(--vellum-line);
+  background: var(--vellum-surface);
+}
+
+.vellum-mini-brand {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+}
+
+.vellum-mini-mark {
+  display: block;
+  width: 20px;
+  height: 20px;
+  flex: none;
+  border-radius: 6px;
+}
+
+.vellum-mini-wordmark {
+  color: var(--vellum-ink);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: -0.25px;
+}
+
+.vellum-new-note,
+.vellum-mini-search,
+.vellum-filter-control > button,
+.vellum-zoom-controls button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--vellum-line);
+  border-radius: 7px;
+  background: var(--vellum-surface);
+  color: var(--vellum-muted);
+}
+
+.vellum-new-note {
+  height: 23px;
+  flex: none;
+  gap: 4px;
+  padding: 0 8px;
+  border-color: var(--vellum-accent);
+  background: var(--vellum-accent);
+  color: var(--vellum-accent-ink);
+  font-size: 8px;
+  font-weight: 700;
+  transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), filter 140ms ease;
+}
+
+.vellum-new-note b {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.vellum-mini-search {
+  min-width: 30px;
+  height: 23px;
+  flex: 1;
+  justify-content: flex-start;
+  gap: 5px;
+  padding: 0 7px;
+  background: var(--vellum-panel);
+}
+
+.vellum-mini-search svg,
+.vellum-filter-control svg,
+.vellum-view-tab svg,
+.vellum-zoom-controls svg {
+  width: 10.5px;
+  height: 10.5px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.6px;
+}
+
+.vellum-mini-search input {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--vellum-ink);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 7.2px;
+  line-height: 1.2;
+}
+
+.vellum-mini-search input::placeholder {
+  color: var(--vellum-muted);
+}
+
+/* Sub-header Toolbar: Notes | Canvas switcher + Filters */
+.vellum-mini-toolbar {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  height: 28px;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 0 8px;
+  border-bottom: 1px solid var(--vellum-line);
+  background: var(--vellum-surface);
+}
+
+.vellum-view-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.vellum-view-tab {
+  display: inline-flex;
+  height: 20px;
+  align-items: center;
+  gap: 4px;
+  padding: 0 7px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--vellum-muted);
+  font-size: 7.4px;
+  font-weight: 600;
+  transition: background-color 200ms ease, color 200ms ease, transform 140ms ease;
+}
+
+.vellum-view-tab.is-active {
+  background: var(--vellum-tab-active);
+  color: var(--vellum-tab-active-ink);
+  border-color: color-mix(in srgb, var(--vellum-tab-active-ink) 18%, transparent);
+}
+
+.vellum-filter-controls,
+.vellum-filter-control {
+  display: flex;
+  align-items: center;
+}
+
+.vellum-filter-controls {
+  min-width: 0;
+  gap: 4px;
+}
+
+.vellum-filter-control {
+  position: relative;
+}
+
+.vellum-filter-control > button {
+  height: 20px;
+  gap: 3.5px;
+  padding: 0 6px;
+  font-size: 7px;
+  font-weight: 500;
+}
+
+.vellum-filter-control > button i {
+  width: 4.5px;
+  height: 4.5px;
+  margin: -2px 1px 0;
+  border-right: 1px solid currentColor;
+  border-bottom: 1px solid currentColor;
+  transform: rotate(45deg);
+}
+
+/* Workspace Body with smooth crossfading panels */
+.vellum-workspace {
+  position: relative;
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  overflow: hidden;
+}
+
+.vellum-board-shell,
+.vellum-notes-shell {
+  position: absolute;
+  inset: 0;
+  transition:
+    opacity 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 300ms;
+}
+
+.vellum-board-shell.is-hidden-panel,
+.vellum-notes-shell.is-hidden-panel {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(4px) scale(0.99);
+}
+
+/* CANVAS VIEW */
+.vellum-board-shell {
+  display: flex;
+  flex-direction: column;
+}
+
+.vellum-mini-canvas {
+  position: relative;
+  min-height: 0;
+  flex: 1;
+  overflow: hidden;
+  background-color: var(--vellum-bg);
+  background-image: radial-gradient(var(--vellum-dot) 0.75px, transparent 0.85px);
+  background-size: 12px 12px;
+}
+
+.vellum-mini-world {
+  position: absolute;
+  inset: 0;
+}
+
+.vellum-mini-connections {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.vellum-mini-connections marker path {
+  fill: var(--vellum-connector);
+}
+
+.vellum-connection-line {
+  fill: none;
+  stroke: var(--vellum-connector);
+  stroke-width: 1.25px;
+  transition: opacity 280ms ease, stroke 220ms ease;
+}
+
+.vellum-connection-line.is-Highlighted {
+  stroke: var(--vellum-accent);
+  stroke-width: 1.45px;
+}
+
+.vellum-connection-line.is-fading-out {
+  opacity: 0;
+}
+
+.vellum-live-wire {
+  fill: none;
+  stroke: var(--vellum-accent);
+  stroke-width: 1.5px;
+  stroke-dasharray: 4 3;
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--vellum-accent) 55%, transparent));
+}
+
+.vellum-wire-dot {
+  fill: var(--vellum-accent);
+}
+
+/* Note Cards on Canvas */
+.vellum-note-card {
+  position: absolute;
+  z-index: 1;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  padding: 4.5px 6px 5px;
+  overflow: hidden;
+  border: 1px solid var(--vellum-line);
+  border-radius: 8px;
+  background: var(--vellum-card);
+  box-shadow: 0 4px 10px rgb(0 0 0 / 13%);
+  color: var(--vellum-ink);
+  transform-origin: center;
+  transition:
+    border-color 220ms ease,
+    box-shadow 220ms ease,
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 280ms ease;
+}
+
+.vellum-note-card.is-entering {
+  animation: vellum-card-spring-in 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes vellum-card-spring-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.78) translateY(8px);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.03) translateY(-1px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.vellum-note-card.is-deleting {
+  opacity: 0 !important;
+  transform: scale(0.82) translateY(6px) !important;
+  filter: blur(1.5px);
+  transition:
+    opacity 360ms cubic-bezier(0.4, 0, 0.2, 1),
+    transform 360ms cubic-bezier(0.4, 0, 0.2, 1),
+    filter 360ms ease !important;
+}
+
+.vellum-note-card.is-selected,
+.vellum-note-card.is-connect-target {
+  z-index: 3;
+  border-color: var(--vellum-accent);
+  box-shadow:
+    0 8px 20px rgb(0 0 0 / 20%),
+    0 0 0 2px color-mix(in srgb, var(--vellum-accent) 22%, transparent);
+}
+
+.vellum-note-card.is-dragging {
+  z-index: 6;
+  border-color: var(--vellum-accent);
+  box-shadow: 0 14px 28px rgb(0 0 0 / 32%);
+  transform: scale(1.035) rotate(-0.8deg);
+  transition: border-color 150ms ease, box-shadow 150ms ease, transform 180ms ease;
+}
+
+.vellum-card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.vellum-status-pill,
+.vellum-priority-pill {
+  display: inline-flex;
+  max-width: 70%;
+  align-items: center;
+  overflow: hidden;
+  padding: 1px 4px;
+  border-radius: 99px;
+  font-size: 4.6px;
+  font-weight: 700;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vellum-status-to-do { background: var(--vellum-soft); color: var(--vellum-accent); }
+.vellum-status-in-progress { background: color-mix(in srgb, var(--vellum-copper) 18%, var(--vellum-card)); color: var(--vellum-copper); }
+.vellum-status-done { background: color-mix(in srgb, #59a586 20%, var(--vellum-card)); color: #4ca980; }
+.vellum-priority-low { background: color-mix(in srgb, #59a586 18%, var(--vellum-card)); color: #4ca980; }
+.vellum-priority-medium { background: color-mix(in srgb, var(--vellum-copper) 20%, var(--vellum-card)); color: var(--vellum-copper); }
+.vellum-priority-high { background: color-mix(in srgb, #e06c60 22%, var(--vellum-card)); color: #e07a6f; }
+
+.vellum-card-title {
+  display: -webkit-box;
+  margin: 3px 0 1px;
+  overflow: hidden;
+  color: var(--vellum-ink);
+  font-size: 6.5px;
+  font-weight: 700;
+  line-height: 1.15;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+}
+
+.vellum-card-body {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  color: var(--vellum-muted);
+  font-size: 5.3px;
+  line-height: 1.32;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+}
+
+.vellum-read-more {
+  width: fit-content;
+  margin: 1.5px 0 2px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--vellum-accent);
+  font-size: 5.2px;
+  line-height: 1;
+  font-weight: 600;
+}
+
+.vellum-card-tags {
+  display: flex;
+  min-height: 8px;
+  flex-wrap: wrap;
+  gap: 3px;
+  margin: 0 0 2.5px;
+}
+
+.vellum-tag-chip {
+  padding: 1px 4.5px;
+  border-radius: 99px;
+  background: var(--vellum-soft);
+  color: var(--vellum-accent);
+  font-size: 4.6px;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.vellum-tag-personal { background: color-mix(in srgb, var(--vellum-copper) 18%, var(--vellum-card)); color: var(--vellum-copper); }
+.vellum-tag-research { background: var(--vellum-soft); color: var(--vellum-muted); }
+
+.vellum-card-actions {
+  display: flex;
+  gap: 4px;
+  margin-top: auto;
+}
+
+.vellum-card-actions button {
+  display: inline-flex;
+  min-width: 0;
+  height: 12px;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 99px;
+  background: var(--vellum-soft);
+  color: var(--vellum-accent);
+  font-size: 5.2px;
+  transition: transform 140ms ease, background-color 140ms ease;
+}
+
+.vellum-card-actions button[data-card-action="edit"] {
+  opacity: 0.45;
+}
+
+.vellum-card-actions button[data-card-action="delete"] {
+  background: color-mix(in srgb, var(--vellum-copper) 15%, var(--vellum-card));
+  color: var(--vellum-copper);
+}
+
+.vellum-zoom-controls {
+  position: absolute;
+  z-index: 4;
+  right: 7px;
+  bottom: 7px;
+  display: grid;
+  gap: 0;
+  overflow: hidden;
+  border: 1px solid var(--vellum-line);
+  border-radius: 6px;
+  background: var(--vellum-surface);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 12%);
+}
+
+.vellum-zoom-controls button {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--vellum-surface);
+  color: var(--vellum-muted);
+  font-size: 11px;
+}
+
+.vellum-zoom-controls button + button {
+  border-top: 1px solid var(--vellum-line);
+}
+
+/* NOTES SECTION VIEW (Matches image-3) */
+.vellum-notes-shell {
+  display: grid;
+  grid-template-columns: 92px 136px minmax(0, 1fr);
+  background: var(--vellum-bg);
+}
+
+.vellum-library-pane {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  padding: 6px 5px;
+  border-right: 1px solid var(--vellum-line);
+  background: var(--vellum-panel);
+  gap: 2px;
+}
+
+.vellum-pane-eyebrow {
+  padding: 2px 4px;
+  color: var(--vellum-muted);
+  font-size: 5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.vellum-folder-btn {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 3.5px 5px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--vellum-muted);
+  font-size: 6.2px;
+  text-align: left;
+}
+
+.vellum-folder-btn.is-active {
+  background: var(--vellum-soft);
+  color: var(--vellum-ink);
+  font-weight: 600;
+}
+
+.vellum-folder-btn small {
+  font-size: 5.5px;
+  color: var(--vellum-muted);
+}
+
+.vellum-library-footer {
+  margin-top: auto;
+  padding: 4px 4px 1px;
+  border-top: 1px solid var(--vellum-line);
+  color: var(--vellum-muted);
+  font-size: 5.1px;
+}
+
+.vellum-notelist-pane {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  border-right: 1px solid var(--vellum-line);
+  background: var(--vellum-surface);
+}
+
+.vellum-notelist-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 7px 5px;
+  border-bottom: 1px solid var(--vellum-line);
+}
+
+.vellum-notelist-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.vellum-notelist-heading strong {
+  font-size: 7.6px;
+  color: var(--vellum-ink);
+  line-height: 1.1;
+}
+
+.vellum-notelist-heading span {
+  font-size: 5.4px;
+  color: var(--vellum-muted);
+}
+
+.vellum-notelist-add {
+  display: grid;
+  width: 17px;
+  height: 17px;
+  place-items: center;
+  border: 1px solid var(--vellum-line);
+  border-radius: 99px;
+  background: var(--vellum-soft);
+  color: var(--vellum-ink);
+  font-size: 10px;
+  line-height: 1;
+}
+
+.vellum-notelist-items {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  padding: 5px;
+  overflow: hidden;
+}
+
+.vellum-notelist-item {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4.5px 6px;
+  border: 1px solid var(--vellum-line);
+  border-radius: 6px;
+  background: var(--vellum-card);
+  color: var(--vellum-ink);
+  text-align: left;
+}
+
+.vellum-notelist-item.is-active {
+  border-color: var(--vellum-accent);
+  background: color-mix(in srgb, var(--vellum-accent) 9%, var(--vellum-card));
+}
+
+.vellum-notelist-item-title {
+  overflow: hidden;
+  font-size: 6.4px;
+  font-weight: 700;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.vellum-notelist-item-body {
+  overflow: hidden;
+  color: var(--vellum-muted);
+  font-size: 5.4px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.vellum-notelist-item-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--vellum-muted);
+  font-size: 4.8px;
+}
+
+.vellum-notelist-footer {
+  padding: 4px 6px;
+  border-top: 1px solid var(--vellum-line);
+  color: var(--vellum-muted);
+  font-size: 5.6px;
+}
+
+.vellum-reader-pane {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+  background: var(--vellum-bg);
+}
+
+.vellum-reader-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--vellum-line);
+  background: var(--vellum-surface);
+}
+
+.vellum-reader-crumb {
+  overflow: hidden;
+  color: var(--vellum-muted);
+  font-size: 5.8px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.vellum-reader-crumb b {
+  color: var(--vellum-ink);
+  font-weight: 600;
+}
+
+.vellum-reader-mode {
+  display: inline-flex;
+  flex: none;
+  gap: 2px;
+  padding: 1.5px;
+  border: 1px solid var(--vellum-line);
+  border-radius: 5px;
+  background: var(--vellum-panel);
+}
+
+.vellum-reader-mode span {
+  padding: 1.5px 5px;
+  border-radius: 3.5px;
+  color: var(--vellum-muted);
+  font-size: 5.4px;
+  font-weight: 600;
+}
+
+.vellum-reader-mode span.is-active {
+  background: var(--vellum-soft);
+  color: var(--vellum-ink);
+}
+
+.vellum-reader-mode span.is-disabled {
+  opacity: 0.45;
+}
+
+.vellum-reader-content {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  padding: 7px 8px;
+  overflow: hidden;
+}
+
+.vellum-reader-note-head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.vellum-reader-note-head h4 {
+  margin: 0;
+  color: var(--vellum-ink);
+  font-size: 8.2px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.vellum-reader-note-head p {
+  margin: 0;
+  color: var(--vellum-muted);
+  font-size: 5.9px;
+  line-height: 1.38;
+}
+
+.vellum-graph-block {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 7px;
+  border: 1px solid var(--vellum-line);
+  border-radius: 7px;
+  background: var(--vellum-surface);
+}
+
+.vellum-graph-eyebrow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--vellum-muted);
+  font-size: 5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.vellum-graph-formula-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 5px;
+  border: 1px solid var(--vellum-line);
+  border-radius: 5px;
+  background: var(--vellum-panel);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 6px;
+  color: var(--vellum-ink);
+}
+
+.vellum-graph-swatch {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 2px;
+  background: #4f86f7;
+}
+
+.vellum-graph-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+
+.vellum-graph-pills span {
+  padding: 1.5px 4.5px;
+  border: 1px solid var(--vellum-line);
+  border-radius: 4px;
+  background: var(--vellum-panel);
+  color: var(--vellum-muted);
+  font-size: 4.9px;
+  font-weight: 600;
+}
+
+.vellum-graph-plot {
+  width: 100%;
+  height: 54px;
+  border: 1px solid var(--vellum-line);
+  border-radius: 5px;
+  background: var(--vellum-bg);
+  overflow: hidden;
+}
+
+.vellum-graph-plot svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.vellum-graph-curve {
+  stroke-dasharray: 280;
+  stroke-dashoffset: 0;
+}
+
+.vellum-graph-curve.is-drawing {
+  animation: vellum-wave-draw 950ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes vellum-wave-draw {
+  from { stroke-dashoffset: 280; }
+  to { stroke-dashoffset: 0; }
+}
+
+/* ============================================================================
+   FULL-WINDOW "NEW NOTE" CREATE SCREEN (Matches image-4.png & image-5.png!)
+   Occupies complete .vellum-mini-app window space with header, 2-col body, footer
+   ============================================================================ */
+.vellum-create-screen {
+  position: absolute;
+  inset: 0;
+  z-index: 25;
+  display: flex;
+  flex-direction: column;
+  background: var(--vellum-bg);
+  color: var(--vellum-ink);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(6px) scale(0.988);
+  transition:
+    opacity 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 280ms;
+}
+
+.vellum-create-screen.is-open {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0) scale(1);
+}
+
+.vellum-create-topbar {
+  display: flex;
+  height: 29px;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 11px;
+  border-bottom: 1px solid var(--vellum-line);
+  background: var(--vellum-surface);
+}
+
+.vellum-create-topbar strong {
+  font-size: 8.4px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.vellum-create-top-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.vellum-create-icon-btn {
+  display: inline-flex;
+  height: 18px;
+  min-width: 18px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 5.5px;
+  border: 1px solid var(--vellum-line);
+  border-radius: 5px;
+  background: var(--vellum-card);
+  color: var(--vellum-muted);
+  font-size: 5.8px;
+  font-weight: 600;
+}
+
+.vellum-create-icon-btn svg {
+  width: 8.5px;
+  height: 8.5px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+}
+
+/* Centered 2-column body matching image-4 & image-5 */
+.vellum-create-body {
+  display: grid;
+  width: min(90%, 455px);
+  min-height: 0;
+  flex: 1;
+  margin: 0 auto;
+  padding: 11px 0 8px;
+  grid-template-columns: minmax(0, 1.62fr) minmax(0, 1fr);
+  gap: 12px;
+  align-content: start;
+  overflow: hidden;
+}
+
+.vellum-create-main {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.vellum-create-label {
+  display: block;
+  margin-bottom: 3px;
+  color: var(--vellum-muted);
+  font-size: 5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.vellum-create-label small {
+  font-size: 4.8px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  opacity: 0.85;
+}
+
+.vellum-create-title-input {
+  display: flex;
+  height: 22px;
+  align-items: center;
+  padding: 0 7px;
+  border: 1px solid var(--vellum-line);
+  border-radius: 6px;
+  background: var(--vellum-surface);
+  color: var(--vellum-ink);
+  font-size: 6.8px;
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.vellum-create-title-input.is-focused {
+  border-color: var(--vellum-accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--vellum-accent) 16%, transparent);
+}
+
+.vellum-create-title-placeholder {
+  color: var(--vellum-muted);
+}
+
+.vellum-create-caret {
+  display: inline-block;
+  width: 1px;
+  height: 8.5px;
+  margin-left: 1px;
+  background: var(--vellum-accent);
+  animation: vellum-caret 680ms steps(1) infinite;
+}
+
+@keyframes vellum-caret {
+  50% { opacity: 0; }
+}
+
+/* Empty content prompt (image-4) vs Rich blocks stack (image-5) */
+.vellum-create-empty {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.vellum-create-empty[hidden],
+.vellum-create-blocks[hidden] {
+  display: none !important;
+}
+
+.vellum-create-dashed {
+  display: grid;
+  min-height: 34px;
+  place-items: center;
+  padding: 6px 8px;
+  border: 1px dashed var(--vellum-line);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--vellum-surface) 55%, transparent);
+  color: var(--vellum-muted);
+  font-size: 5.2px;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.vellum-create-dashed b {
+  color: var(--vellum-ink);
+}
+
+.vellum-create-slash-hint {
+  padding: 2px 1px;
+  color: var(--vellum-muted);
+  font-size: 5.6px;
+  opacity: 0.85;
+}
+
+/* Rich TEXT + GRAPH blocks matching image-5 */
+.vellum-create-blocks {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.vellum-create-block-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 5.5px 7px;
+  border: 1px solid var(--vellum-line);
+  border-radius: 7px;
+  background: var(--vellum-surface);
+  animation: vellum-block-rise 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes vellum-block-rise {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.vellum-create-block-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--vellum-muted);
+  font-size: 4.9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.vellum-block-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.vellum-block-eye {
+  display: grid;
+  width: 13px;
+  height: 13px;
+  place-items: center;
+  border: 1px solid var(--vellum-line);
+  border-radius: 4px;
+  background: var(--vellum-surface);
+  color: var(--vellum-muted);
+}
+
+.vellum-block-trash {
+  display: grid;
+  width: 13px;
+  height: 13px;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--vellum-danger-ink) 28%, transparent);
+  border-radius: 4px;
+  background: var(--vellum-danger-bg);
+  color: var(--vellum-danger-ink);
+}
+
+.vellum-block-eye svg,
+.vellum-block-trash svg,
+.vellum-create-select svg {
+  width: 7.5px;
+  height: 7.5px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.vellum-create-text-box {
+  padding: 4px 6px;
+  border: 1px solid var(--vellum-line);
+  border-radius: 5px;
+  background: var(--vellum-panel);
+  color: var(--vellum-ink);
+  font-size: 5.6px;
+  line-height: 1.32;
+}
+
+.vellum-create-graph-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 3.5px;
+  padding: 4.5px 5.5px;
+  border: 1px solid var(--vellum-line);
+  border-radius: 5px;
+  background: var(--vellum-panel);
+}
+
+.vellum-create-graph-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.vellum-create-fn-input {
+  display: flex;
+  height: 16px;
+  flex: 1;
+  align-items: center;
+  gap: 5px;
+  padding: 0 5px;
+  border: 1px solid var(--vellum-line);
+  border-radius: 4px;
+  background: var(--vellum-surface);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 5.8px;
+  color: var(--vellum-ink);
+}
+
+.vellum-create-fn-select {
+  display: flex;
+  height: 15px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 5px;
+  border: 1px solid var(--vellum-line);
+  border-radius: 4px;
+  background: var(--vellum-surface);
+  color: var(--vellum-muted);
+  font-size: 5px;
+}
+
+/* Right Column Sidebar Cards (PRIORITY/STATUS/DUE DATE card + TAGS card) */
+.vellum-create-side {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.vellum-create-side-card {
+  display: flex;
+  flex-direction: column;
+  gap: 5.5px;
+  padding: 6.5px 7.5px;
+  border: 1px solid var(--vellum-line);
+  border-radius: 8px;
+  background: var(--vellum-surface);
+}
+
+.vellum-create-select {
+  display: flex;
+  height: 18px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 6px;
+  border: 1px solid var(--vellum-line);
+  border-radius: 5px;
+  background: var(--vellum-panel);
+  color: var(--vellum-ink);
+  font-size: 5.8px;
+  transition: border-color 180ms ease, background-color 180ms ease;
+}
+
+.vellum-create-select.is-updated {
+  border-color: var(--vellum-accent);
+}
+
+.vellum-create-tags-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.vellum-create-tag-plus {
+  display: grid;
+  width: 15px;
+  height: 15px;
+  place-items: center;
+  border: 1px solid var(--vellum-line);
+  border-radius: 99px;
+  background: var(--vellum-panel);
+  color: var(--vellum-muted);
+  font-size: 8px;
+  line-height: 1;
+}
+
+.vellum-create-tags-empty {
+  color: var(--vellum-muted);
+  font-size: 5px;
+  line-height: 1.25;
+}
+
+/* Bottom Footer Bar matching image-4 / image-5 */
+.vellum-create-footbar {
+  display: flex;
+  height: 30px;
+  flex: none;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  padding: 0 11px;
+  border-top: 1px solid var(--vellum-line);
+  background: var(--vellum-surface);
+}
+
+.vellum-create-cancel {
+  display: inline-flex;
+  height: 20px;
+  align-items: center;
+  padding: 0 8px;
+  border: 1px solid var(--vellum-line);
+  border-radius: 6px;
+  background: var(--vellum-card);
+  color: var(--vellum-ink);
+  font-size: 6.2px;
+  font-weight: 600;
+}
+
+.vellum-create-submit {
+  display: inline-flex;
+  height: 20px;
+  align-items: center;
+  padding: 0 9px;
+  border: 1px solid var(--vellum-mint-cta);
+  border-radius: 6px;
+  background: var(--vellum-mint-cta);
+  color: var(--vellum-mint-cta-ink);
+  font-size: 6.3px;
+  font-weight: 700;
+  transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), filter 140ms ease;
+}
+
+/* Status Footer */
+.vellum-mini-status {
+  display: flex;
+  height: 18px;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 0 8px;
+  border-top: 1px solid var(--vellum-line);
+  background: var(--vellum-surface);
+  color: var(--vellum-muted);
+  font-size: 5.9px;
+}
+
+.vellum-mini-status-left {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 5px;
+}
+
+.vellum-mini-status-left span:last-child {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.vellum-mini-live-dot {
+  width: 4.5px;
+  height: 4.5px;
+  flex: none;
+  border-radius: 50%;
+  background: #59a586;
+  box-shadow: 0 0 6px rgb(89 165 134 / 65%);
+}
+
+.vellum-mini-count {
+  flex: none;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 5.5px;
+  color: var(--vellum-muted);
+}
+
+/* Choreographed Demo Pointer + Click Ripple */
+.vellum-demo-cursor {
+  position: absolute;
+  z-index: 60;
+  left: 52%;
+  top: 54%;
+  width: 15px;
+  height: 15px;
+  pointer-events: none;
+  transform: translate(-2px, -2px);
+  filter: drop-shadow(0 2px 4px rgb(0 0 0 / 45%));
+  transition:
+    left var(--cursor-ms, 520ms) cubic-bezier(0.22, 1, 0.36, 1),
+    top var(--cursor-ms, 520ms) cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 240ms ease;
+}
+
+.vellum-demo-cursor.is-instant {
+  transition: opacity 240ms ease !important;
+}
+
+.vellum-demo-cursor svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transition: transform 130ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.vellum-demo-cursor.is-clicking svg {
+  transform: scale(0.82) translate(-1px, -1px);
+}
+
+.vellum-cursor-ripple {
+  position: absolute;
+  left: 2px;
+  top: 2px;
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  margin-top: -7px;
+  border: 1.5px solid var(--vellum-accent);
+  border-radius: 999px;
+  opacity: 0;
+  transform: scale(0.25);
+}
+
+.vellum-demo-cursor.is-rippling .vellum-cursor-ripple {
+  animation: vellum-ripple-pop 440ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes vellum-ripple-pop {
+  0% {
+    opacity: 0.85;
+    transform: scale(0.25);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.1);
+  }
+}
+
+@media (max-width: 520px) {
+  .vellum-mini-app {
+    width: 96%;
+    height: 278px;
+  }
+  .vellum-mini-header {
+    gap: 4px;
+    padding: 0 5px;
+  }
+  .vellum-mini-wordmark {
+    display: none;
+  }
+  .vellum-new-note {
+    gap: 2px;
+    padding: 0 6px;
+    font-size: 7px;
+  }
+  .vellum-mini-toolbar {
+    gap: 3px;
+    padding: 0 5px;
+  }
+  .vellum-view-tab {
+    padding: 0 5px;
+    font-size: 6.6px;
+  }
+  .vellum-filter-controls {
+    gap: 2px;
+  }
+  .vellum-filter-control > button {
+    gap: 2.5px;
+    padding: 0 4px;
+    font-size: 6.2px;
+  }
+  .vellum-notes-shell {
+    grid-template-columns: 112px minmax(0, 1fr);
+  }
+  .vellum-library-pane {
+    display: none;
+  }
+  .vellum-create-body {
+    width: 94%;
+    gap: 8px;
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  }
+  .vellum-note-card {
+    padding: 3.5px 4.5px;
+  }
+  .vellum-card-title {
+    font-size: 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vellum-mini-app,
+  .vellum-note-card,
+  .vellum-scene-orb,
+  .vellum-board-shell,
+  .vellum-notes-shell,
+  .vellum-create-screen,
+  .vellum-demo-cursor {
+    transition: none !important;
+    animation: none !important;
+  }
+  .vellum-demo-cursor {
+    display: none !important;
+  }
+  ::view-transition-group(root),
+  ::view-transition-old(root),
+  ::view-transition-new(root),
+  ::view-transition-old(theme-glyph),
+  ::view-transition-new(theme-glyph) {
+    animation: none !important;
+  }
+}
